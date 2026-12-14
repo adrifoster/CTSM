@@ -1112,8 +1112,8 @@ module CLMFatesInterfaceMod
    subroutine dynamics_driv(this, nc, bounds_clump,      &
          atm2lnd_inst, soilstate_inst, temperature_inst, active_layer_inst, &
          waterstatebulk_inst, waterdiagnosticbulk_inst, wateratm2lndbulk_inst, &
-         canopystate_inst, soilbiogeochem_carbonflux_inst, frictionvel_inst, &
-         soil_water_retention_curve)
+         canopystate_inst, soilbiogeochem_carbonflux_inst, soilbiogeochem_carbonstate_inst, &
+         frictionvel_inst, soil_water_retention_curve)
 
       ! This wrapper is called daily from clm_driver
       ! This wrapper calls ed_driver, which is the daily dynamics component of FATES
@@ -1138,6 +1138,7 @@ module CLMFatesInterfaceMod
       type(wateratm2lndbulk_type)   , intent(inout)        :: wateratm2lndbulk_inst
       type(canopystate_type)  , intent(inout)        :: canopystate_inst
       type(soilbiogeochem_carbonflux_type), intent(inout) :: soilbiogeochem_carbonflux_inst
+      type(soilbiogeochem_carbonstate_type), intent(inout) :: soilbiogeochem_carbonstate_inst
       type(frictionvel_type)  , intent(inout)        :: frictionvel_inst
       class(soil_water_retention_curve_type), intent(in) :: soil_water_retention_curve
 
@@ -1391,6 +1392,7 @@ module CLMFatesInterfaceMod
                                          waterdiagnosticbulk_inst,  &
                                          canopystate_inst, &
                                          soilbiogeochem_carbonflux_inst, &
+                                         soilbiogeochem_carbonstate_inst, &
                                          .false.)
 
       ! ---------------------------------------------------------------------------------
@@ -1555,7 +1557,8 @@ module CLMFatesInterfaceMod
    
    subroutine wrap_update_hlmfates_dyn(this, nc, bounds_clump,      &
         waterdiagnosticbulk_inst, canopystate_inst, &
-        soilbiogeochem_carbonflux_inst, is_initing_from_restart)
+        soilbiogeochem_carbonflux_inst, soilbiogeochem_carbonstate_inst, &
+        is_initing_from_restart)
 
       ! ---------------------------------------------------------------------------------
       ! This routine handles the updating of vegetation canopy diagnostics, (such as lai)
@@ -1569,6 +1572,7 @@ module CLMFatesInterfaceMod
      type(waterdiagnosticbulk_type)   , intent(inout)        :: waterdiagnosticbulk_inst
      type(canopystate_type)  , intent(inout)        :: canopystate_inst
      type(soilbiogeochem_carbonflux_type), intent(inout) :: soilbiogeochem_carbonflux_inst
+     type(soilbiogeochem_carbonstate_type), intent(inout) :: soilbiogeochem_carbonstate_inst
                    
 
      ! is this being called during a read from restart sequence (if so then use the restarted fates
@@ -1651,6 +1655,16 @@ module CLMFatesInterfaceMod
                 soilbiogeochem_carbonflux_inst%litr_lig_c_to_n_col(c) = &
                   this%fates(nc)%bc_out(s)%litt_flux_ligc_per_n
              end if
+          end do
+
+          ! Carbon stocks held inside FATES, added to TOTECOSYSC in
+          ! soilbiogeochem_carbonstate_type%Summary [gC/m2]
+          do s = 1, this%fates(nc)%nsites
+             c = this%f2hmap(nc)%fcolumn(s)
+             soilbiogeochem_carbonstate_inst%fates_ecosysc_col(c) = &
+                  this%fates(nc)%bc_out(s)%veg_c_si + &
+                  this%fates(nc)%bc_out(s)%litter_cwd_c_si + &
+                  this%fates(nc)%bc_out(s)%seed_c_si
           end do
        end if
 
@@ -1788,7 +1802,7 @@ module CLMFatesInterfaceMod
    subroutine restart( this, bounds_proc, ncid, flag, waterdiagnosticbulk_inst, &
         waterstatebulk_inst, canopystate_inst, soilstate_inst, &
         active_layer_inst, soilbiogeochem_carbonflux_inst, &
-        soilbiogeochem_nitrogenflux_inst)
+        soilbiogeochem_carbonstate_inst, soilbiogeochem_nitrogenflux_inst)
 
       ! ---------------------------------------------------------------------------------
       ! The ability to restart the model is handled through three different types of calls
@@ -1824,6 +1838,7 @@ module CLMFatesInterfaceMod
       type(soilstate_type)           , intent(inout) :: soilstate_inst
       type(active_layer_type)        , intent(in)    :: active_layer_inst
       type(soilbiogeochem_carbonflux_type), intent(inout) :: soilbiogeochem_carbonflux_inst
+      type(soilbiogeochem_carbonstate_type), intent(inout) :: soilbiogeochem_carbonstate_inst
       type(soilbiogeochem_nitrogenflux_type), intent(inout) :: soilbiogeochem_nitrogenflux_inst
       
       ! Locals
@@ -2104,7 +2119,7 @@ module CLMFatesInterfaceMod
                ! ------------------------------------------------------------------------
                call this%wrap_update_hlmfates_dyn(nc,bounds_clump, &
                      waterdiagnosticbulk_inst,canopystate_inst, &
-                     soilbiogeochem_carbonflux_inst, .true.)
+                     soilbiogeochem_carbonflux_inst, soilbiogeochem_carbonstate_inst, .true.)
 
                ! ------------------------------------------------------------------------
                ! Update the 3D patch level radiation absorption fractions
@@ -2148,7 +2163,8 @@ module CLMFatesInterfaceMod
    !=====================================================================================
 
    subroutine init_coldstart(this, waterstatebulk_inst, waterdiagnosticbulk_inst, &
-        canopystate_inst, soilstate_inst, soilbiogeochem_carbonflux_inst)
+        canopystate_inst, soilstate_inst, soilbiogeochem_carbonflux_inst, &
+        soilbiogeochem_carbonstate_inst)
 
 
      ! Arguments
@@ -2158,6 +2174,7 @@ module CLMFatesInterfaceMod
      type(canopystate_type)         , intent(inout) :: canopystate_inst
      type(soilstate_type)           , intent(inout) :: soilstate_inst
      type(soilbiogeochem_carbonflux_type), intent(inout) :: soilbiogeochem_carbonflux_inst
+     type(soilbiogeochem_carbonstate_type), intent(inout) :: soilbiogeochem_carbonstate_inst
 
      ! locals
      integer                                        :: nclumps
@@ -2304,7 +2321,7 @@ module CLMFatesInterfaceMod
            ! ------------------------------------------------------------------------
            call this%wrap_update_hlmfates_dyn(nc,bounds_clump, &
                 waterdiagnosticbulk_inst,canopystate_inst, &
-                soilbiogeochem_carbonflux_inst, .false.)
+                soilbiogeochem_carbonflux_inst, soilbiogeochem_carbonstate_inst, .false.)
 
            ! ------------------------------------------------------------------------
            ! Flush and zero FATES history variables.

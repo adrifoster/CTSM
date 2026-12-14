@@ -626,6 +626,7 @@ contains
             soilstate_inst=soilstate_inst, &
             active_layer_inst=active_layer_inst, &
             soilbiogeochem_carbonflux_inst=soilbiogeochem_carbonflux_inst, &
+            soilbiogeochem_carbonstate_inst=soilbiogeochem_carbonstate_inst, &
             soilbiogeochem_nitrogenflux_inst=soilbiogeochem_nitrogenflux_inst)
 
     end if

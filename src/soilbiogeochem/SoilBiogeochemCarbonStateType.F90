@@ -52,6 +52,9 @@ module SoilBiogeochemCarbonStateType
      ! Carbon totals, includes soil, cpool and vegetation
      real(r8), pointer :: totc_col                            (:) ! (gC/m2) total column carbon, incl veg and cpool
      real(r8), pointer :: totecosysc_col                      (:) ! (gC/m2) total ecosystem carbon, incl veg but excl cpool 
+     real(r8), pointer :: fates_ecosysc_col                   (:) ! (gC/m2) carbon held inside FATES (live plants, seeds, and litter
+                                                                  ! not yet fragmented into the HLM litter pools); set by the FATES
+                                                                  ! interface, only meaningful on FATES columns and for C12
      real(r8), pointer :: totc_grc                            (:) ! (gC/m2) total gridcell carbon
 
      
@@ -176,6 +179,7 @@ contains
 
     allocate(this%totc_col                 (begc:endc)) ; this%totc_col                 (:) = nan
     allocate(this%totecosysc_col           (begc:endc)) ; this%totecosysc_col           (:) = nan
+    allocate(this%fates_ecosysc_col        (begc:endc)) ; this%fates_ecosysc_col        (:) = nan
     allocate(this%totc_grc                 (begg:endg)) ; this%totc_grc                 (:) = nan
     
     this%restart_file_spinup_state = huge(1)
@@ -685,6 +689,7 @@ contains
 
           this%totc_col(c)       = 0._r8
           this%totecosysc_col(c) = 0._r8
+          this%fates_ecosysc_col(c) = 0._r8
        end if
        
     end do
@@ -1616,8 +1621,11 @@ contains
           c = filter_allc(fc)
        end if
        if(col%is_fates(c)) then
+          ! FATES carbon (live plants, seeds, unfragmented litter) counts toward
+          ! TOTECOSYSC but not TOTCOLC: the column carbon balance check treats
+          ! FATES as outside the system and uses totc_col.
           totvegc_col = 0._r8
-          ecovegc_col = 0._r8
+          ecovegc_col = this%fates_ecosysc_col(c)
        else
           do l = 1, ndecomp_pools
              if ( decomp_cascade_con%is_cwd(l) ) then
