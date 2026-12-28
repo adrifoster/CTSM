@@ -875,7 +875,7 @@ sub setup_cmdl_fates_mode {
                       "use_fates_daylength_factor", "fates_photosynth_acclimation", "fates_stomatal_model",
                       "fates_stomatal_assimilation", "fates_leafresp_model", "fates_cstarvation_model",
                       "fates_regeneration_model", "fates_hydro_solver", "fates_radiation_model", "fates_electron_transport_model",
-		      "use_fates_managed_fire", "fates_lu_transition_logic");
+		      "use_fates_managed_fire", "fates_lu_transition_logic", "use_fates_crown_fire");
 
        # dis-allow fates specific namelist items with non-fates runs
        foreach my $var ( @list ) {
@@ -5007,6 +5007,7 @@ sub setup_logic_fates {
                        "fates_stomatal_assimilation", "fates_leafresp_model", "fates_cstarvation_model",
                        "fates_regeneration_model", "fates_hydro_solver", "fates_radiation_model", "fates_electron_transport_model",
 		                  "use_fates_managed_fire","fates_lu_transition_logic",
+                       "use_fates_crown_fire",
                        "use_fates_moss",
                        "fates_moss_fuel_moisture_live_intercept", "fates_moss_fuel_moisture_live_slope",
                        "fates_moss_fuel_moisture_dead_intercept", "fates_moss_fuel_moisture_dead_slope",
@@ -5189,6 +5190,16 @@ sub setup_logic_fates {
               if ( $nl->get_value('fates_spitfire_mode') == 0 ) {
                  $log->fatal_error("fates_spitfire_mode must be non-zero when $var is true");
 	      }
+           }
+        }
+
+        # Check use_fates_crown_fire mode is running with spitfire on
+        $var = "use_fates_crown_fire";
+        if ( defined($nl->get_value($var))  ) {
+           if ( &value_is_true($nl->get_value($var)) ) {
+              if ( $nl->get_value('fates_spitfire_mode') == 0 ) {
+                 $log->fatal_error("fates_spitfire_mode must be non-zero when $var is true");
+              }
            }
         }
     }

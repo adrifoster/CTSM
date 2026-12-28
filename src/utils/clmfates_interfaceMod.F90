@@ -50,6 +50,7 @@ module CLMFatesInterfaceMod
    use clm_varctl        , only : use_fates
    use clm_varctl        , only : fates_spitfire_mode
    use clm_varctl        , only : use_fates_managed_fire
+   use clm_varctl        , only : use_fates_crown_fire
    use clm_varctl        , only : use_fates_tree_damage
    use clm_varctl        , only : use_fates_planthydro
    use clm_varctl        , only : use_fates_cohort_age_tracking
@@ -471,6 +472,7 @@ module CLMFatesInterfaceMod
      integer                                        :: pass_radiation_model
      integer                                        :: pass_electron_transport_model
      integer                                        :: pass_managed_fire
+     integer                                        :: pass_crown_fire
      integer                                        :: pass_use_moss
      integer                                        :: pass_moss_scale_resp_by_fwet
 
@@ -524,6 +526,14 @@ module CLMFatesInterfaceMod
            pass_managed_fire = 0
         end if
         call set_fates_ctrlparms('use_managed_fire',ival=pass_managed_fire)
+
+        ! Pass crown fire mode value (FATES requires this to be set even when fire is off)
+        if (use_fates_crown_fire) then
+           pass_crown_fire = 1
+        else
+           pass_crown_fire = 0
+        end if
+        call set_fates_ctrlparms('use_crown_fire',ival=pass_crown_fire)
 
 
         ! This has no variable on the FATES side yet (RGK)
