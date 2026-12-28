@@ -1908,8 +1908,37 @@ module CLMFatesInterfaceMod
                c = this%f2hmap(nc)%fcolumn(s)
                this%fates_restart%restart_map(nc)%site_index(s)   = c
                g = col%gridcell(c)
-               this%fates_restart%restart_map(nc)%cohort1_index(s) = (g-1)*fates_maxElementsPerSite + 1
+               ! SourceMod: give each FATES site (natveg column) its own block of
+               ! fates_maxElementsPerSite restart slots. The original used
+               ! (g-1)*fates_maxElementsPerSite + 1, i.e. one block per GRIDCELL, so with
+               ! multiple natveg columns per gridcell (hillslope hydrology) every site in
+               ! a gridcell wrote its patch/cohort restart data to the same block and
+               ! overwrote the others. subgrid_get_info_cohort allocates
+               ! ncols*fates_maxElementsPerSite slots per gridcell, and sites are the
+               ! istsoil columns of the clump in column (= gridcell) order, so site s
+               ! of the clump owns the s-th block of the clump's cohort range.
+               this%fates_restart%restart_map(nc)%cohort1_index(s) = &
+                    bounds_clump%begCohort + (s-1)*fates_maxElementsPerSite
+               if (this%fates_restart%restart_map(nc)%cohort1_index(s) + &
+                    fates_maxElementsPerSite - 1 > bounds_clump%endCohort) then
+                  write(iulog,*) 'FATES restart cohort block exceeds clump cohort bounds'
+                  write(iulog,*) 'clump, site, column, gridcell: ', nc, s, c, g
+                  write(iulog,*) 'cohort1_index, maxElementsPerSite, begCohort, endCohort: ', &
+                       this%fates_restart%restart_map(nc)%cohort1_index(s), &
+                       fates_maxElementsPerSite, bounds_clump%begCohort, bounds_clump%endCohort
+                  call endrun(msg=errMsg(sourcefile, __LINE__))
+               end if
             end do
+            ! SourceMod: the clump's cohort range must hold exactly one block per site,
+            ! otherwise the s-th block does not belong to the s-th site.
+            if (this%fates(nc)%nsites*fates_maxElementsPerSite /= &
+                 bounds_clump%endCohort - bounds_clump%begCohort + 1) then
+               write(iulog,*) 'FATES restart: clump cohort range does not match nsites'
+               write(iulog,*) 'clump, nsites, maxElementsPerSite, begCohort, endCohort: ', &
+                    nc, this%fates(nc)%nsites, fates_maxElementsPerSite, &
+                    bounds_clump%begCohort, bounds_clump%endCohort
+               call endrun(msg=errMsg(sourcefile, __LINE__))
+            end if
 
          end do
          !$OMP END PARALLEL DO

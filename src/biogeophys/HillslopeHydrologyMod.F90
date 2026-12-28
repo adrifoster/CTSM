@@ -988,11 +988,15 @@ contains
          volumetric_streamflow(l) = 0._r8
 
          ! Check for vegetated landunits having initialized stream channel properties
+         ! SourceMod: nest the checks. Fortran .and. does not short-circuit, so the
+         ! original compared NaN stream properties on non-soil landunits, which
+         ! traps as "floating invalid" in DEBUG builds.
          active_stream = .false.
-         if (lun%itype(l) == istsoil .and. &
-              lun%stream_channel_length(l) > 0._r8 .and. &
-              lun%stream_channel_width(l) > 0._r8) then
-            active_stream = .true.
+         if (lun%itype(l) == istsoil) then
+            if (lun%stream_channel_length(l) > 0._r8 .and. &
+                 lun%stream_channel_width(l) > 0._r8) then
+               active_stream = .true.
+            end if
          end if
 
          if (lun%active(l) .and. active_stream) then
@@ -1099,11 +1103,13 @@ contains
        do l = bounds%begl,bounds%endl
 
           ! Check for vegetated landunits having initialized stream channel properties
+          ! SourceMod: nest the checks (see HillslopeStreamOutflow).
           active_stream = .false.
-          if (lun%itype(l) == istsoil .and. &
-               lun%stream_channel_length(l) > 0._r8 .and. &
-               lun%stream_channel_width(l) > 0._r8) then
-             active_stream = .true.
+          if (lun%itype(l) == istsoil) then
+             if (lun%stream_channel_length(l) > 0._r8 .and. &
+                  lun%stream_channel_width(l) > 0._r8) then
+                active_stream = .true.
+             end if
           end if
 
           if (lun%active(l) .and. active_stream) then
