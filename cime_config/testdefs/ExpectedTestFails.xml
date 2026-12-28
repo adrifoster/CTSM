@@ -301,4 +301,145 @@
     </phase>
   </test>
 
+
+  <!-- moss (ALP2) tests from adrifoster/moss_branch -->
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2Bare">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+    <phase name="RUN">
+      <status>FAIL</status>
+      <comment>Divide-by-zero in snow thermal conductivity calculation due to running with use_nvp true but no NVP present</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2BareGrass">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+    <phase name="RUN">
+      <status>FAIL</status>
+      <comment>Divide-by-zero in snow thermal conductivity calculation due to running with use_nvp true but no NVP present</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_gnu.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2Bare">
+    <phase name="RUN">
+      <status>FAIL</status>
+      <comment>Divide-by-zero in snow thermal conductivity calculation due to running with use_nvp true but no NVP present</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_gnu.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2BareGrass">
+    <phase name="RUN">
+      <status>FAIL</status>
+      <comment>Divide-by-zero in snow thermal conductivity calculation due to running with use_nvp true but no NVP present</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvpOff--clm-FatesALP2BareGrass">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ly2_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvpOff--clm-FatesALP2BareGrass">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60Fates.derecho_intel.clm-FatesColdNoCompFixedBioGeo--clm-FatesNvp--clm-FatesALP2BareGrassMoss">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ly2_D_Mmpi-serial.1x1_ALP2.I2000Clm60Fates.derecho_intel.clm-FatesColdNoCompFixedBioGeo--clm-FatesNvp--clm-FatesALP2BareGrassMoss">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ly2_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2BareGrassMoss">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ly2_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2BareMoss">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2Bare">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2BareGrass">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2Bare--clm-FatesMossParams">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2BareGrass--clm-FatesMossParams">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2BareMoss">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ly2_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2Bare">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="SMS_Ly2_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2BareGrass">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="ERS_Ld731_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesNvp--clm-FatesALP2BareMoss">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
+  <test name="ERS_Ld5_D_Mmpi-serial.1x1_ALP2.I2000Clm60FatesSpRsGs.derecho_intel.clm-FatesColdSatPhen--clm-FatesALP2BareGrass">
+    <phase name="SETUP">
+        <status>FAIL</status>
+        <issue>3798</issue>
+        <comment>Bug in ESMF</comment>
+    </phase>
+  </test>
 </expectedFails>

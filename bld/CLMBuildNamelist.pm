@@ -591,6 +591,35 @@ sub check_cesm_inputdata {
 
 #-------------------------------------------------------------------------------
 
+sub check_compiler_mpilib_compatibility {
+  # Check for unsupported compiler/mpilib combinations.  Fail at namelist-build
+  # time so the user gets a clear error instead of a runtime crash.
+  # See ESCOMP/CTSM issue #3798 for the ESMF floating-point crash that motivated
+  # this guard.
+  #
+  # Exception: when ch4finundatedmapalgo='nn', nearest-neighbor mapping is used
+  # for the ch4finundated stream and the ESMF crash does not occur, so that
+  # combination is allowed (ESCOMP/CTSM issue #3798).
+
+  my ($envxml_ref, $nl) = @_;
+
+  if ( defined($envxml_ref->{'COMPILER'}) && defined($envxml_ref->{'MPILIB'}) ) {
+    if ( $envxml_ref->{'COMPILER'} eq 'intel' && $envxml_ref->{'MPILIB'} eq 'mpi-serial' ) {
+      my $mapalgo = $nl->get_value('ch4finundatedmapalgo');
+      my $mapalgo_stripped = defined($mapalgo) ? remove_leading_and_trailing_quotes($mapalgo) : undef;
+      unless ( defined($mapalgo_stripped) && $mapalgo_stripped eq 'nn' ) {
+        $log->fatal_error("COMPILER=intel with MPILIB=mpi-serial is not supported: " .
+                          "this combination triggers an ESMF floating-point crash at runtime " .
+                          "(ESCOMP/CTSM issue #3798). Use a different compiler or MPI library, " .
+                          "or set ch4finundatedmapalgo='nn', which avoids the crash by using " .
+                          "nearest-neighbor mapping.");
+      }
+    }
+  }
+}
+
+#-------------------------------------------------------------------------------
+
 sub process_namelist_user_input {
   # Process the user input in general by order of precedence.  At each point
   # we'll only add new values to the namelist and not overwrite
@@ -4977,7 +5006,16 @@ sub setup_logic_fates {
                        "use_fates_daylength_factor", "fates_photosynth_acclimation", "fates_stomatal_model",
                        "fates_stomatal_assimilation", "fates_leafresp_model", "fates_cstarvation_model",
                        "fates_regeneration_model", "fates_hydro_solver", "fates_radiation_model", "fates_electron_transport_model",
-		                  "use_fates_managed_fire","fates_lu_transition_logic"
+		                  "use_fates_managed_fire","fates_lu_transition_logic",
+                       "use_fates_moss",
+                       "fates_moss_fuel_moisture_live_intercept", "fates_moss_fuel_moisture_live_slope",
+                       "fates_moss_fuel_moisture_dead_intercept", "fates_moss_fuel_moisture_dead_slope",
+                       "fates_moss_max_burn_frac", "fates_moss_vcmax_fwet_thresh",
+                       "fates_moss_scale_resp_by_fwet", "fates_moss_co2_film_min",
+                       "fates_moss_stress_turnover_max", "fates_moss_stress_onset_days",
+                       "fates_moss_stress_peak_days", "fates_moss_stress_end_days",
+                       "fates_moss_selfshade_lai_lim", "fates_moss_selfshade_coef",
+                       "fates_moss_cond_vpd_a1", "fates_moss_cond_vpd_b1"
                     );
 
         foreach my $var ( @list ) {
@@ -5058,6 +5096,18 @@ sub setup_logic_fates {
         if ( defined($nl->get_value($var))  ) {
            if ( &value_is_true($nl->get_value($var)) && &value_is_true($nl_flags->{'use_fates_sp'}) ) {
               $log->fatal_error("$var can NOT also be true with use_fates_sp true" );
+           }
+        }
+        # Moss isn't currently supported to work with fates hydro
+        my $var = "use_fates_moss";
+        if ( defined($nl->get_value($var))  ) {
+           if ( &value_is_true($nl->get_value($var)) && &value_is_true($nl->get_value('use_fates_planthydro')) ) {
+              $log->fatal_error("use_fates_moss is incompatible with use_fates_planthydro" );
+           }
+           # An inventory gives tree diameters, which FATES would store as moss dbh, and moss
+           # dbh is mat height, not a diameter.
+           if ( &value_is_true($nl->get_value($var)) && &value_is_true($nl->get_value('use_fates_inventory_init')) ) {
+              $log->fatal_error("use_fates_moss is incompatible with use_fates_inventory_init" );
            }
         }
         # check that fates landuse change mode has the necessary luh2 landuse timeseries data
@@ -6205,6 +6255,9 @@ sub main {
 
   # Process the user inputs
   process_namelist_user_input(\%opts, \%nl_flags, $definition, $defaults, $nl, $cfg, \%env_xml, $physv );
+  # Check for unsupported compiler/mpilib combinations (e.g. ESCOMP/CTSM #3798).
+  # Must run after process_namelist_user_input so ch4finundatedmapalgo is available.
+  check_compiler_mpilib_compatibility( \%env_xml, $nl );
   # Get any other defaults needed from the namelist defaults file
   process_namelist_inline_logic(\%opts, \%nl_flags, $definition, $defaults, $nl, \%env_xml, $physv);
 

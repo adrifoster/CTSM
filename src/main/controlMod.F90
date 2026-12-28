@@ -264,7 +264,24 @@ contains
           fates_photosynth_acclimation,                 &
           use_fates_managed_fire,                       &
           fates_lu_transition_logic,                    &
-          fates_history_dimlevel
+          fates_history_dimlevel,                       &
+          use_fates_moss,                               &
+          fates_moss_fuel_moisture_live_intercept,      &
+          fates_moss_fuel_moisture_live_slope,          &
+          fates_moss_fuel_moisture_dead_intercept,      &
+          fates_moss_fuel_moisture_dead_slope,          &
+          fates_moss_max_burn_frac,                     &
+          fates_moss_vcmax_fwet_thresh,                 &
+          fates_moss_scale_resp_by_fwet,                &
+          fates_moss_co2_film_min,                      &
+          fates_moss_stress_turnover_max,               &
+          fates_moss_stress_onset_days,                 &
+          fates_moss_stress_peak_days,                  &
+          fates_moss_stress_end_days,                   &
+          fates_moss_selfshade_lai_lim,                 &
+          fates_moss_selfshade_coef,                    &
+          fates_moss_cond_vpd_a1,                       &
+          fates_moss_cond_vpd_b1
 
     ! Ozone vegetation stress method
     namelist / clm_inparm / o3_veg_stress_method
@@ -554,7 +571,109 @@ contains
           ! are false when fates is false
           use_fates_sp  = .false.
           use_fates_bgc = .false.
-          
+
+          if (use_fates_moss) then
+             call endrun(msg=' ERROR: use_fates_moss requires use_fates to be set to true.'//&
+                  errMsg(sourcefile, __LINE__))
+          end if
+
+       end if
+
+       ! Range checks on the moss parameters with well-defined bounds:
+       ! fates_moss_max_burn_frac, fates_moss_vcmax_fwet_thresh, fates_moss_co2_film_min,
+       ! the four fates_moss_stress_* parameters, the two fates_moss_selfshade_* parameters,
+       ! and the two fates_moss_cond_vpd_* parameters.
+       ! The four fuel moisture coefficients are deliberately not checked: their form is
+       ! moisture = max(0, intercept + slope*fwet), so a negative intercept is a legitimate
+       ! way to express "dry until a wetness threshold" rather than an error.
+       if (use_fates_moss) then
+          if (fates_moss_max_burn_frac < 0.0_r8 .or. fates_moss_max_burn_frac > 1.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_max_burn_frac = ',fates_moss_max_burn_frac, &
+                  ' is not supported, must be in range 0.0-1.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_max_burn_frac in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! Strictly positive, not merely non-negative: FATES divides the moss wetness
+          ! proxy by this to form the wetness scaler (FatesPatchMod's
+          ! UpdateMossWetnessScaler).
+          ! Values above 1 are rejected too -- the proxy itself is capped at 1, so a
+          ! threshold above 1 would mean moss could never reach full capacity.
+          if (fates_moss_vcmax_fwet_thresh <= 0.0_r8 .or. fates_moss_vcmax_fwet_thresh > 1.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_vcmax_fwet_thresh = ',fates_moss_vcmax_fwet_thresh, &
+                  ' is not supported, must be greater than 0.0 and no greater than 1.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_vcmax_fwet_thresh in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! Also strictly positive, but NOT because a non-positive value would be
+          ! numerically dangerous -- it would not be. MossCO2FilmFactor's outer max()
+          ! takes the LARGER of the power term and this floor, and its inner dry-fraction
+          ! clamp holds the power term at or above co2_film_dryfrac_min**co2_film_exponent
+          ! = 1e-12. So a non-positive setting is a silent no-op: the floor simply never
+          ! binds and the effective floor quietly becomes 1e-12, six orders of magnitude
+          ! below the default, with no division by zero and nothing driven negative. It is
+          ! rejected because it cannot mean what a user intends -- this is a floor on a
+          ! strictly positive fraction, so a non-positive value is meaningless.
+          ! At the other end, a floor of exactly 1 makes the factor 1 for every fwet and
+          ! so disables the water-film limitation entirely; that is allowed deliberately,
+          ! as an off-switch, and anything above 1 is meaningless.
+          if (fates_moss_co2_film_min <= 0.0_r8 .or. fates_moss_co2_film_min > 1.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_co2_film_min = ',fates_moss_co2_film_min, &
+                  ' is not supported, must be greater than 0.0 and no greater than 1.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_co2_film_min in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! A daily fraction of leaf, so it must lie between 0 and 1.
+          if (fates_moss_stress_turnover_max < 0.0_r8 .or. fates_moss_stress_turnover_max > 1.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_stress_turnover_max = ',fates_moss_stress_turnover_max, &
+                  ' is not supported, must be in range 0.0-1.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_stress_turnover_max in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! Counts of consecutive stress days at which the stress loss starts, peaks, and
+          ! stops. The strict ordering is what gives the loss its rise and fall; a
+          ! negative onset would mean loss on days that are not part of any stress run.
+          if (fates_moss_stress_onset_days < 0.0_r8 .or. &
+               fates_moss_stress_onset_days >= fates_moss_stress_peak_days .or. &
+               fates_moss_stress_peak_days >= fates_moss_stress_end_days) then
+             write(iulog,*)'ERROR: fates_moss_stress_onset_days = ',fates_moss_stress_onset_days, &
+                  ', fates_moss_stress_peak_days = ',fates_moss_stress_peak_days, &
+                  ', fates_moss_stress_end_days = ',fates_moss_stress_end_days, &
+                  ' are not supported, must satisfy 0 <= onset < peak < end.'
+             call endrun(msg=' ERROR: invalid values for fates_moss_stress_*_days in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! The LAI above which self-shading loss begins. A moss cohort always has some leaf,
+          ! so a limit of 0 or below would make the loss act on every moss cohort every day.
+          if (fates_moss_selfshade_lai_lim <= 0.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_selfshade_lai_lim = ',fates_moss_selfshade_lai_lim, &
+                  ' is not supported, must be greater than 0.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_selfshade_lai_lim in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! A negative coefficient would make the self-shading loss a gain.
+          if (fates_moss_selfshade_coef < 0.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_selfshade_coef = ',fates_moss_selfshade_coef, &
+                  ' is not supported, must be at least 0.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_selfshade_coef in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          ! The moss conductance's VPD factor is x/(1-x), with x = a1 - b1*VPD and VPD
+          ! clamped at 0, so x never exceeds a1 when b1 >= 0. a1 < 1 then keeps 1 - x
+          ! positive (a1 = 1 would divide by zero at VPD 0), and a1 > 0 keeps the factor
+          ! positive at VPD 0. A negative b1 would make x rise toward 1 with VPD, and the
+          ! conductance grow without bound.
+          if (fates_moss_cond_vpd_a1 <= 0.0_r8 .or. fates_moss_cond_vpd_a1 >= 1.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_cond_vpd_a1 = ',fates_moss_cond_vpd_a1, &
+                  ' is not supported, must be greater than 0.0 and less than 1.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_cond_vpd_a1 in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
+          if (fates_moss_cond_vpd_b1 < 0.0_r8) then
+             write(iulog,*)'ERROR: fates_moss_cond_vpd_b1 = ',fates_moss_cond_vpd_b1, &
+                  ' is not supported, must be at least 0.0.'
+             call endrun(msg=' ERROR: invalid value for fates_moss_cond_vpd_b1 in CLM namelist. '//&
+                  errMsg(sourcefile, __LINE__))
+          endif
        end if
 
        ! Check compatibility with use_lai_streams
@@ -861,6 +980,23 @@ contains
     call mpi_bcast (fluh_timeseries, len(fluh_timeseries) , MPI_CHARACTER, 0, mpicom, ier)
     call mpi_bcast (flandusepftdat, len(flandusepftdat) , MPI_CHARACTER, 0, mpicom, ier)
     call mpi_bcast (use_fates_managed_fire, 1, MPI_LOGICAL, 0, mpicom, ier)
+    call mpi_bcast (use_fates_moss, 1, MPI_LOGICAL, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_fuel_moisture_live_intercept, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_fuel_moisture_live_slope, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_fuel_moisture_dead_intercept, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_fuel_moisture_dead_slope, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_max_burn_frac, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_vcmax_fwet_thresh, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_scale_resp_by_fwet, 1, MPI_LOGICAL, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_co2_film_min, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_stress_turnover_max, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_stress_onset_days, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_stress_peak_days, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_stress_end_days, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_selfshade_lai_lim, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_selfshade_coef, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_cond_vpd_a1, 1, MPI_REAL8, 0, mpicom, ier)
+    call mpi_bcast (fates_moss_cond_vpd_b1, 1, MPI_REAL8, 0, mpicom, ier)
 
     call mpi_bcast (fates_parteh_mode, len(fates_parteh_mode), MPI_CHARACTER, 0, mpicom, ier)
     call mpi_bcast (fates_seeddisp_cadence, 1, MPI_INTEGER, 0, mpicom, ier)
@@ -1281,6 +1417,23 @@ contains
        write(iulog, *) '    fates_seeddisp_cadence: 0, 1, 2, 3 => off, daily, monthly, or yearly dispersal'
        write(iulog, *) '    fates_inventory_ctrl_filename = ', trim(fates_inventory_ctrl_filename)
        write(iulog, *) '    use_fates_managed_fire= ', use_fates_managed_fire
+       write(iulog, *) '    use_fates_moss = ', use_fates_moss
+       write(iulog, *) '    fates_moss_fuel_moisture_live_intercept = ', fates_moss_fuel_moisture_live_intercept
+       write(iulog, *) '    fates_moss_fuel_moisture_live_slope = ', fates_moss_fuel_moisture_live_slope
+       write(iulog, *) '    fates_moss_fuel_moisture_dead_intercept = ', fates_moss_fuel_moisture_dead_intercept
+       write(iulog, *) '    fates_moss_fuel_moisture_dead_slope = ', fates_moss_fuel_moisture_dead_slope
+       write(iulog, *) '    fates_moss_max_burn_frac = ', fates_moss_max_burn_frac
+       write(iulog, *) '    fates_moss_vcmax_fwet_thresh = ', fates_moss_vcmax_fwet_thresh
+       write(iulog, *) '    fates_moss_scale_resp_by_fwet = ', fates_moss_scale_resp_by_fwet
+       write(iulog, *) '    fates_moss_co2_film_min = ', fates_moss_co2_film_min
+       write(iulog, *) '    fates_moss_stress_turnover_max = ', fates_moss_stress_turnover_max
+       write(iulog, *) '    fates_moss_stress_onset_days = ', fates_moss_stress_onset_days
+       write(iulog, *) '    fates_moss_stress_peak_days = ', fates_moss_stress_peak_days
+       write(iulog, *) '    fates_moss_stress_end_days = ', fates_moss_stress_end_days
+       write(iulog, *) '    fates_moss_selfshade_lai_lim = ', fates_moss_selfshade_lai_lim
+       write(iulog, *) '    fates_moss_selfshade_coef = ', fates_moss_selfshade_coef
+       write(iulog, *) '    fates_moss_cond_vpd_a1 = ', fates_moss_cond_vpd_a1
+       write(iulog, *) '    fates_moss_cond_vpd_b1 = ', fates_moss_cond_vpd_b1
     end if
   end subroutine control_print
 

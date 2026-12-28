@@ -774,6 +774,106 @@ Toggle to turn on no competition mode (only relevant if FATES is being used).
 Toggle to turn on FATES satellite phenology mode (only relevant if FATES is being used).
 </entry>
 
+<entry id="use_fates_moss" type="logical" category="physics"
+       group="clm_inparm" valid_values="" value=".false.">
+Toggle to turn on the moss plant functional type in FATES
+(only relevant if FATES is being used).
+</entry>
+
+<entry id="fates_moss_fuel_moisture_live_intercept" type="real" category="physics" group="clm_inparm">
+Intercept of live-moss fuel moisture as a function of the moss wetness proxy
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_fuel_moisture_live_slope" type="real" category="physics" group="clm_inparm">
+Slope of live-moss fuel moisture as a function of the moss wetness proxy
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_fuel_moisture_dead_intercept" type="real" category="physics" group="clm_inparm">
+Intercept of dead-moss fuel moisture as a function of the moss wetness proxy
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_fuel_moisture_dead_slope" type="real" category="physics" group="clm_inparm">
+Slope of dead-moss fuel moisture as a function of the moss wetness proxy
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_max_burn_frac" type="real" category="physics" group="clm_inparm">
+Maximum fraction of live moss fuel that can burn in a fire
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_vcmax_fwet_thresh" type="real" category="physics" group="clm_inparm">
+Moss wetness proxy at and above which moss reaches its full photosynthetic capacity,
+and, if fates_moss_scale_resp_by_fwet is true, its full leaf maintenance respiration
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_scale_resp_by_fwet" type="logical" category="physics" group="clm_inparm">
+Toggle for also scaling moss leaf maintenance respiration by the moss wetness scaler;
+false scales photosynthetic capacity only
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_co2_film_min" type="real" category="physics" group="clm_inparm">
+Floor on the moss water-film factor that scales boundary-layer CO2 diffusion
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_stress_turnover_max" type="real" category="physics" group="clm_inparm">
+Peak daily fraction of leaf that a moss cohort loses to prolonged carbon stress, reached
+after fates_moss_stress_peak_days consecutive days of NPP at or below 0 (units: 1/day;
+valid range: 0 to 1). The default of 0.005 follows the posterior value in Table S2 of the supplement
+of Druel et al. (2017, Geosci. Model Dev.) and the ORCHIDEE code default, rather than the 0.05 printed
+in that paper's Table 2, which lies outside the range the supplement says was searched
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_stress_onset_days" type="real" category="physics" group="clm_inparm">
+Consecutive days of moss NPP at or below 0 up to which moss loses no leaf to carbon stress;
+beyond it the stress loss rises linearly to fates_moss_stress_turnover_max at
+fates_moss_stress_peak_days (units: days; valid range: at least 0 and less than
+fates_moss_stress_peak_days)
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_stress_peak_days" type="real" category="physics" group="clm_inparm">
+Consecutive days of moss NPP at or below 0 at which the moss carbon-stress leaf loss reaches
+fates_moss_stress_turnover_max, after which it falls linearly to 0 at
+fates_moss_stress_end_days (units: days; valid range: greater than
+fates_moss_stress_onset_days and less than fates_moss_stress_end_days)
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_stress_end_days" type="real" category="physics" group="clm_inparm">
+Consecutive days of moss NPP at or below 0 from which moss loses no more leaf to carbon
+stress, representing resistance acquired over a long stress period (units: days; valid
+range: greater than fates_moss_stress_peak_days)
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_selfshade_lai_lim" type="real" category="physics" group="clm_inparm">
+Leaf area per crown area above which a moss cohort loses leaf to self-shading; at or below it the self-shading loss is 0 (units: m2 leaf/m2 crown; valid range: greater than 0). The default follows LAI_lim in Table 2 of Druel et al. (2017, Geosci. Model Dev.)
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_selfshade_coef" type="real" category="physics" group="clm_inparm">
+Coefficient of moss leaf loss to self-shading: above fates_moss_selfshade_lai_lim, a moss cohort loses exp(fates_moss_selfshade_coef * (LAI - fates_moss_selfshade_lai_lim)) - 1 of its leaf per day, where LAI is its leaf area per crown area (units: m2 crown/m2 leaf; valid range: at least 0, where 0 turns the loss off). The default follows l_coef in Table 2 of Druel et al. (2017, Geosci. Model Dev.), which lists its unit as day-1; because the coefficient multiplies LAI inside the exponent it is per unit LAI, and the per-day rate is the resulting loss fraction
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_cond_vpd_a1" type="real" category="physics" group="clm_inparm">
+Intercept a1 of the VPD response of the moss assimilation-driven conductance, which FATES adds to the moss stomatal intercept, after Eq. 2 of Druel et al. (2017, Geosci. Model Dev.): that conductance is scaled by fvpd = max(0, x/(1-x)), where x = a1 - b1*VPD, with VPD the leaf-to-canopy-air vapor pressure deficit in kPa, clamped at 0, and b1 = fates_moss_cond_vpd_b1 (units: unitless; valid range: greater than 0 and less than 1). The default, 0.85, is ORCHIDEE's default value
+(only relevant if use_fates_moss is true).
+</entry>
+
+<entry id="fates_moss_cond_vpd_b1" type="real" category="physics" group="clm_inparm">
+Slope b1 of the VPD response of the moss assimilation-driven conductance; see fates_moss_cond_vpd_a1 (units: 1/kPa; valid range: at least 0). The default, 0.41, is the value in Table 2 of Druel et al. (2017, Geosci. Model Dev.) and in a run configuration from that work that A. Druel shared, probably slightly later than the paper's (personal communication, 2026). In their account, their optimization raised both g0 (the stomatal intercept) and b1, the larger b1 lowering fvpd and so the influence of VPD on conductance. In Eq. 2, fvpd at zero VPD is a1/(1-a1) whatever b1 is, and a larger b1 makes fvpd fall further as VPD rises, reaching 0 at VPD = a1/b1; where total moss conductance responds little to VPD, that comes from the large g0, not from this term
+(only relevant if use_fates_moss is true).
+</entry>
+
 <entry id="fates_harvest_mode" type="char*18" category="physics"
         group="clm_inparm" valid_values="no_harvest,event_code,landuse_timeseries,luhdata_area,luhdata_mass">
 Set FATES harvesting mode by setting fates_harvest_mode to a valid string option.

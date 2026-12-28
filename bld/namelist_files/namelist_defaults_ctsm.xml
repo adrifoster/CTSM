@@ -2743,6 +2743,23 @@ lnd/clm2/surfdata_esmf/NEON/ctsm5.4.0/surfdata_1x1_NEON_TOOL_hist_2000_78pfts_c2
 <use_fates_fixed_biogeog        use_fates=".true." use_fates_lupft=".true.">.true.</use_fates_fixed_biogeog>
 <use_fates_fixed_biogeog        use_fates=".true."                         >.false.</use_fates_fixed_biogeog>
 <fates_history_dimlevel         use_fates=".true.">2,2</fates_history_dimlevel>
+<use_fates_moss use_fates=".true.">.false.</use_fates_moss>
+<fates_moss_fuel_moisture_live_intercept use_fates=".true.">0.0</fates_moss_fuel_moisture_live_intercept>
+<fates_moss_fuel_moisture_live_slope use_fates=".true.">0.7</fates_moss_fuel_moisture_live_slope>
+<fates_moss_fuel_moisture_dead_intercept use_fates=".true.">0.0</fates_moss_fuel_moisture_dead_intercept>
+<fates_moss_fuel_moisture_dead_slope use_fates=".true.">0.7</fates_moss_fuel_moisture_dead_slope>
+<fates_moss_max_burn_frac use_fates=".true.">1.0</fates_moss_max_burn_frac>
+<fates_moss_vcmax_fwet_thresh use_fates=".true.">0.6</fates_moss_vcmax_fwet_thresh>
+<fates_moss_scale_resp_by_fwet use_fates=".true.">.true.</fates_moss_scale_resp_by_fwet>
+<fates_moss_co2_film_min use_fates=".true.">1.0e-6</fates_moss_co2_film_min>
+<fates_moss_stress_turnover_max use_fates=".true.">0.005</fates_moss_stress_turnover_max>
+<fates_moss_stress_onset_days use_fates=".true.">20.0</fates_moss_stress_onset_days>
+<fates_moss_stress_peak_days use_fates=".true.">60.0</fates_moss_stress_peak_days>
+<fates_moss_stress_end_days use_fates=".true.">130.0</fates_moss_stress_end_days>
+<fates_moss_selfshade_lai_lim use_fates=".true.">2.4</fates_moss_selfshade_lai_lim>
+<fates_moss_selfshade_coef use_fates=".true.">0.014</fates_moss_selfshade_coef>
+<fates_moss_cond_vpd_a1 use_fates=".true.">0.85</fates_moss_cond_vpd_a1>
+<fates_moss_cond_vpd_b1 use_fates=".true.">0.41</fates_moss_cond_vpd_b1>
 
 <!-- Supplmental Nitrogen mode -->
 <!-- FATES carbon_only needs suplnitro set to ALL. -->

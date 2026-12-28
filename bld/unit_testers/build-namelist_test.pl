@@ -165,10 +165,10 @@ my $testType="namelistTest";
 #
 # Figure out number of tests that will run
 #
-my $ntests = 3425;
+my $ntests = 3433;
 
 if ( defined($opts{'compare'}) ) {
-   $ntests += 2065;
+   $ntests += 2067;
 }
 plan( tests=>$ntests );
 
@@ -599,6 +599,7 @@ foreach my $options (
                       "-bgc fates  -use_case 20thC_transient -no-megan",
                       "-bgc fates  -use_case 20thC_transient -no-megan -no-crop --res 4x5",
                       "-bgc fates  -use_case 1850_control -no-megan -namelist \"&a use_fates_sp=T, soil_decomp_method='None'/\"",
+                      "-bgc fates  -use_case 2000_control -no-megan -namelist \"&a use_fates_moss=T/\"",
                       "-bgc sp  -use_case 2000_control -res 0.9x1.25 -namelist '&a use_soil_moisture_streams = T/'",
                       "-namelist \"&a dust_emis_method='Zender_2003', zender_soil_erod_source='lnd' /'\"",
                       "-bgc bgc -use_case 2000_control -namelist \"&a fire_method='nofire'/\" -crop",
@@ -1251,6 +1252,14 @@ my %failtest = (
                                      namelst=>"use_fates_sp=.true.,use_fates_planthydro=.true.",
                                      phys=>"clm5_0",
                                    },
+     "usefatesmossusefateshydro" =>{ options=>"-envxml_dir . --bgc fates -no-megan",
+                                     namelst=>"use_fates_moss=.true.,use_fates_planthydro=.true.",
+                                     phys=>"clm5_0",
+                                   },
+     "usefatesmossuseinventory"  =>{ options=>"-envxml_dir . --bgc fates -no-megan",
+                                     namelst=>"use_fates_moss=.true.,use_fates_inventory_init=.true.,fates_inventory_ctrl_filename='$cwd/build-namelist_test.pl'",
+                                     phys=>"clm5_0",
+                                   },
      "useloggingButNOTFATES"     =>{ options=>"-envxml_dir . -no-megan",
                                      namelst=>"fates_harvest_mode='event_code'",
                                      phys=>"clm4_5",
@@ -1476,6 +1485,12 @@ my %failtest = (
                                      LND_SETS_DUST_EMIS_DRV_FLDS=>"FALSE",
                                      phys=>"clm6_0",
                                      },
+     "intel_mpiserial_unsupported"=>{ options=>"-envxml_dir .",
+                                     namelst=>"",
+                                     COMPILER=>"intel",
+                                     MPILIB=>"mpi-serial",
+                                     phys=>"clm6_0",
+                                   },
                );
 foreach my $key ( keys(%failtest) ) {
    print( "$key\n" );
@@ -1490,7 +1505,7 @@ foreach my $key ( keys(%failtest) ) {
    my $options  = $failtest{$key}{"options"};
    my $namelist = $failtest{$key}{"namelst"};
    my %settings;
-   foreach my $xmlvar ( "GLC_TWO_WAY_COUPLING", "LND_SETS_DUST_EMIS_DRV_FLDS", "CLM_CMIP_ERA", "CLM_NDEP_FROM_CPL") {
+   foreach my $xmlvar ( "GLC_TWO_WAY_COUPLING", "LND_SETS_DUST_EMIS_DRV_FLDS", "CLM_CMIP_ERA", "CLM_NDEP_FROM_CPL", "COMPILER", "MPILIB") {
       if ( defined($failtest{$key}{$xmlvar}) ) {
          $settings{$xmlvar} = $failtest{$key}{$xmlvar};
       }
@@ -1638,6 +1653,54 @@ foreach my $key ( keys(%coldwfinidat) ) {
       $finidat = `grep finidat lnd_in`;
       ok ( $finidat =~ "testfile.nc", "coldwfinidat $key finidat? $finidat" );
    }
+}
+
+print "\n===============================================================================\n";
+print "Test intel+mpi-serial guard: nn exception passes, bilinear still fails\n";
+print "=================================================================================\n";
+
+# Test the ch4finundatedmapalgo guard exception (ESCOMP/CTSM #3798).
+# intel+mpi-serial with nn mapping must succeed; with bilinear it must still fail.
+my %mapalgo_guard = (
+     "intel_mpiserial_nn_allowed"     => { options=>"-envxml_dir . --bgc bgc -ignore_warnings",
+                                           namelst=>"ch4finundatedmapalgo='nn'",
+                                           COMPILER=>"intel",
+                                           MPILIB=>"mpi-serial",
+                                           phys=>"clm6_0",
+                                           expected_fail=>0,
+                                         },
+     "intel_mpiserial_bilinear_fails" => { options=>"-envxml_dir . --bgc bgc",
+                                           namelst=>"ch4finundatedmapalgo='bilinear'",
+                                           COMPILER=>"intel",
+                                           MPILIB=>"mpi-serial",
+                                           phys=>"clm6_0",
+                                           expected_fail=>1,
+                                         },
+);
+foreach my $key ( keys(%mapalgo_guard) ) {
+   print( "$key\n" );
+
+   my $var;
+   foreach $var ( "phys", "options", "namelst", "expected_fail" ) {
+      if ( not exists $mapalgo_guard{$key}{$var} ) {
+         die "ERROR: Subkey $var does not exist for mapalgo_guard $key\nERROR:Check if you spelled $var correctly\n"
+      }
+   }
+
+   &make_config_cache($mapalgo_guard{$key}{"phys"});
+   my $options  = $mapalgo_guard{$key}{"options"};
+   my $namelist = $mapalgo_guard{$key}{"namelst"};
+   my $expected_fail = $mapalgo_guard{$key}{"expected_fail"};
+   my %settings;
+   foreach my $xmlvar ( "COMPILER", "MPILIB" ) {
+      if ( defined($mapalgo_guard{$key}{$xmlvar}) ) {
+         $settings{$xmlvar} = $mapalgo_guard{$key}{$xmlvar};
+      }
+   }
+   &make_env_run( %settings );
+   eval{ system( "$bldnml $options -namelist \"&clmexp $namelist /\" > $tempfile 2>&1 " ); };
+   is( $? eq 0, $expected_fail eq 0, "mapalgo_guard $key run");
+   system( "cat $tempfile" );
 }
 
 #

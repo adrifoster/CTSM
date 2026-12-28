@@ -4482,6 +4482,16 @@
       <option name="comment">Test with DEBUG on for FatesSp mode, NOTE: FatesSp has the largest difference in CTSM code for any FATES mode</option>
     </options>
   </test>
+  <test name="SMS_D_Mmpi-serial" grid="1x1_brazil" compset="I2000Clm60FatesSpCruRsGs" testmods="clm/FatesColdSatPhen">
+    <machines>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Mmpi-serial FatesSP test for izumi/nag, so nag checks the FATES-SP (no_soil_decomp) code path in the fates test suite.</option>
+    </options>
+  </test>
   <!-- DISABLING UNTIL COMPATIBLE (RGK 051925) https://github.com/ESCOMP/CTSM/issues/1784
        <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpCrujraRsGs" testmods="clm/FatesColdDryDepSatPhen">
        <machines>
@@ -5328,5 +5338,267 @@
     </options>
   </test>
 
+  <!-- Tests of FATES non-vascular plant capability -->
+  <test name="SMS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2Bare">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare ground only, no moss; use_moss defaults to false, so this is a b4b baseline for later moss-enabled tasks to compare against</option>
+    </options>
+  </test>
 
+  <test name="SMS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2BareGrass">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+grass only, no moss; use_moss defaults to false, so this is a b4b baseline for later moss-enabled tasks to compare against</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2Bare--clm/FatesMossParams">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare ground only; as a previous test but now with moss paramfile (requires use_fates_moss true)</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2BareGrass--clm/FatesMossParams">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+grass only; as a previous test but now with moss paramfile (requires use_fates_moss true)</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesNvp--clm/FatesALP2BareMoss">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+moss</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ly2_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesNvp--clm/FatesALP2BareMoss">
+    <machines>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:30:00</option>
+      <option name="comment">2-year test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+moss</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ly2_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesNvp--clm/FatesALP2BareGrassMoss">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long"/>
+    </machines>
+    <options>
+      <option name="wallclock">01:00:00</option>
+      <option name="comment">2-year test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+grass+moss</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ly2_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60Fates" testmods="clm/FatesColdNoCompFixedBioGeo--clm/FatesNvp--clm/FatesALP2BareGrassMoss">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:30:00</option>
+      <option name="comment">2-year test of FATES at ALP2 (GSWP3v1 climate), bare+grass+moss, nocomp with prescribed biogeography (NOT SP mode - full FATES)</option>
+    </options>
+  </test>
+
+  <!-- This test name leaves history file names only 9 to 21 characters under max_length_filename in src/main/histFileMod.F90. The margin depends on the test ID and any baseline code (.G, .C, .GC) in the case ID, and is smallest with create_test's default test ID. Add further settings inside FatesALP2MossClosedMat rather than as another testmod. -->
+  <test name="SMS_Ly2_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60Fates" testmods="clm/FatesColdNoCompFixedBioGeo--clm/FatesNvp--clm/FatesALP2MossClosedMat">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:30:00</option>
+      <option name="comment">2-year test of FATES at ALP2 (GSWP3v1 climate), bare+grass+moss, nocomp with prescribed biogeography (NOT SP mode - full FATES), with moss starting as a closed mat 4 cm tall instead of a cold-start token cover: the only full-FATES test that starts moss as a full mat</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ly2_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2Bare">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long_nonvp"/>
+    </machines>
+    <options>
+      <option name="wallclock">01:00:00</option>
+      <option name="comment">2-year test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare ground only, no moss; use_fates_moss defaults to false, so this is the long-duration b4b sentinel for the moss-enabled tests</option>
+    </options>
+  </test>
+
+  <test name="SMS_Ly2_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2BareGrass">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long_nonvp"/>
+    </machines>
+    <options>
+      <option name="wallclock">01:00:00</option>
+      <option name="comment">2-year test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+grass only, no moss; use_fates_moss defaults to false, so this is the long-duration b4b sentinel for the moss-enabled tests</option>
+    </options>
+  </test>
+
+  <test name="ERS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesNvp--clm/FatesALP2BareMoss">
+    <machines>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Exact-restart test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+moss</option>
+    </options>
+  </test>
+
+  <test name="ERS_Ld731_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesNvp--clm/FatesALP2BareMoss">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_long"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long"/>
+    </machines>
+    <options>
+      <option name="wallclock">01:00:00</option>
+      <option name="comment">~2-year exact-restart test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+moss</option>
+    </options>
+  </test>
+
+  <test name="ERS_Ld5_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdSatPhen--clm/FatesALP2BareGrass">
+    <machines>
+      <machine name="derecho" compiler="intel" category="fates"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="intel" category="fates_nvp_short_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_nonvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_short_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_nonvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_short_nonvp"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Exact-restart test of FATES at ALP2 (GSWP3v1 climate) in SP mode, bare+grass only, no moss; use_fates_moss defaults to false, so this is the restart-integrity sentinel for the 6-litterclass parameter file path, which the moss-on ERS tests cannot cover</option>
+    </options>
+  </test>
+  <test name="ERS_Ld731_D_Mmpi-serial" grid="1x1_ALP2" compset="I2000Clm60Fates" testmods="clm/FatesColdNoCompFixedBioGeo--clm/FatesNvp--clm/FatesALP2BareGrassMoss">
+    <machines>
+      <machine name="derecho" compiler="gnu" category="fates"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp"/>
+      <machine name="derecho" compiler="gnu" category="fates_nvp_long"/>
+      <machine name="izumi" compiler="nag" category="fates"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp"/>
+      <machine name="izumi" compiler="nag" category="fates_nvp_long"/>
+    </machines>
+    <options>
+      <option name="wallclock">01:00:00</option>
+      <option name="comment">~2-year exact-restart test of FATES at ALP2 (GSWP3v1 climate), bare+grass+moss, nocomp with prescribed biogeography (NOT SP mode - full FATES). The only exact-restart test that exercises fuel, fire, litter turnover and allocation: SP mode skips all of them, so the SP ERS tests cannot cover restarted moss litter pools</option>
+    </options>
+  </test>
 </testlist>

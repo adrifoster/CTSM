@@ -387,6 +387,36 @@ module clm_varctl
   ! BUT... THEY CAN BOTH BE OFF (IF FATES IS OFF)
   logical, public            :: use_fates_sp = .false.                  ! true => use FATES satellite phenology mode
   logical, public            :: use_fates_bgc = .false.                 ! true => use FATES along with CLM soil biogeochemistry
+
+  ! FATES moss PFT switch and moss science constants (fuel moisture and fire)
+  logical, public            :: use_fates_moss = .false.              ! true => turn on the moss plant functional type
+  real(r8), public           :: fates_moss_fuel_moisture_live_intercept = 0.3_r8  ! intercept of live-moss fuel moisture (unitless)
+  real(r8), public           :: fates_moss_fuel_moisture_live_slope = 0.7_r8  ! slope of live-moss fuel moisture (unitless)
+  real(r8), public           :: fates_moss_fuel_moisture_dead_intercept = 0.05_r8 ! intercept of dead-moss fuel moisture (unitless)
+  real(r8), public           :: fates_moss_fuel_moisture_dead_slope = 0.75_r8 ! slope of dead-moss fuel moisture (unitless)
+  real(r8), public           :: fates_moss_max_burn_frac = 1.0_r8     ! maximum fraction of live moss fuel that can burn (0-1)
+  ! wetness at/above which moss reaches full photosynthetic capacity (0-1)
+  real(r8), public           :: fates_moss_vcmax_fwet_thresh = 0.6_r8
+  ! true => wetness scaler also multiplies moss leaf maintenance respiration
+  logical, public            :: fates_moss_scale_resp_by_fwet = .true.
+  ! floor on the moss water-film factor scaling boundary-layer CO2 diffusion
+  real(r8), public           :: fates_moss_co2_film_min = 1.0e-6_r8
+  ! peak daily fraction of leaf moss loses to prolonged carbon stress (1/day)
+  real(r8), public           :: fates_moss_stress_turnover_max = 0.005_r8
+  ! consecutive days of NPP <= 0 up to which moss loses no leaf to stress (days)
+  real(r8), public           :: fates_moss_stress_onset_days = 20._r8
+  ! consecutive days of NPP <= 0 at which moss stress leaf loss peaks (days)
+  real(r8), public           :: fates_moss_stress_peak_days = 60._r8
+  ! consecutive days of NPP <= 0 from which moss loses no more leaf to stress (days)
+  real(r8), public           :: fates_moss_stress_end_days = 130._r8
+  ! leaf area per crown area above which moss loses leaf to self-shading (m2 leaf/m2 crown)
+  real(r8), public           :: fates_moss_selfshade_lai_lim = 2.4_r8
+  ! exponential coefficient of moss leaf loss to self-shading (m2 crown/m2 leaf)
+  real(r8), public           :: fates_moss_selfshade_coef = 0.014_r8
+  ! intercept a1 of the moss conductance's VPD response, x = a1 - b1*VPD (unitless)
+  real(r8), public           :: fates_moss_cond_vpd_a1 = 0.85_r8
+  ! slope b1 of the moss conductance's VPD response, x = a1 - b1*VPD (1/kPa)
+  real(r8), public           :: fates_moss_cond_vpd_b1 = 0.41_r8
   
   !----------------------------------------------------------
   !  LUNA switches		
