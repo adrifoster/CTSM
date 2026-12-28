@@ -956,12 +956,16 @@ contains
 
        ioff(:) = 0
        gi = 1
+       ! SourceMod: advance gi once this gridcell's cohort slots (coCount(gi)) are used,
+       ! rather than every fates_maxElementsPerSite. The original assumed one FATES
+       ! site per gridcell, which overruns start/ioff when there are multiple
+       ! natural-veg columns per gridcell (e.g., hillslope hydrology).
        do coi = 1, lsize_cohort
+          do while (ioff(gi) >= coCount(gi))
+             gi = gi + 1
+          end do
           gindex_cohort(coi) = start(gi) + ioff(gi)
           ioff(gi) = ioff(gi) + 1
-          if ( mod(coi, fates_maxElementsPerSite ) == 0 ) then
-             gi = gi + 1
-          end if
        enddo
        deallocate(coCount)
     endif
