@@ -165,7 +165,7 @@ my $testType="namelistTest";
 #
 # Figure out number of tests that will run
 #
-my $ntests = 3412;
+my $ntests = 3411;
 
 if ( defined($opts{'compare'}) ) {
    $ntests += 2063;
@@ -1186,10 +1186,6 @@ my %failtest = (
                                    },
      "usefatesmossusefateshydro" =>{ options=>"-envxml_dir . --bgc fates -no-megan",
                                      namelst=>"use_fates_moss=.true.,use_fates_planthydro=.true.",
-                                     phys=>"clm5_0",
-                                   },
-     "usefatesmossusetwostream"  =>{ options=>"-envxml_dir . --bgc fates -no-megan",
-                                     namelst=>"use_fates_moss=.true.,fates_radiation_model='twostream'",
                                      phys=>"clm5_0",
                                    },
      "usefatesmossuseinventory"  =>{ options=>"-envxml_dir . --bgc fates -no-megan",

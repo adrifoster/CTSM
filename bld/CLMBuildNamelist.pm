@@ -5022,15 +5022,6 @@ sub setup_logic_fates {
            if ( &value_is_true($nl->get_value($var)) && &value_is_true($nl->get_value('use_fates_inventory_init')) ) {
               $log->fatal_error("use_fates_moss is incompatible with use_fates_inventory_init" );
            }
-           # Moss has no stem area (fates_allom_sai_scaler is 0 for the moss PFT), and FATES's
-           # two-stream photosynthesis path gives such a cohort no leaf area (the per-cohort
-           # leaf-area profile in FatesPlantRespPhotosynthDrive, FatesPlantRespPhotosynthMod.F90,
-           # is built only when stem area is positive), so moss would get zero GPP and leaf
-           # respiration.
-           if ( &value_is_true($nl->get_value($var)) &&
-                remove_leading_and_trailing_quotes($nl->get_value('fates_radiation_model')) eq 'twostream' ) {
-              $log->fatal_error("use_fates_moss is incompatible with fates_radiation_model = 'twostream'" );
-           }
         }
         # check that fates landuse change mode has the necessary luh2 landuse timeseries data
         # and add the default if not defined.  Do not add default if use_fates_potentialveg is true.
